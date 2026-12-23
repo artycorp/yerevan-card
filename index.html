@@ -1602,8 +1602,14 @@
     }
   }catch(e){}
   shown=signatures.length-1;
+  /* 12 notes are kept; received ones go first, so opening links never pushes out the visitor's own */
+  function keep(list){
+    list=list.slice();
+    while(list.length>12)list.splice(Math.max(0,list.findIndex(function(s){return s.received})),1);
+    return list;
+  }
   function persist(){
-    try{localStorage.setItem(STORE_KEY,JSON.stringify({signatures:signatures.slice(-12)}))}
+    try{localStorage.setItem(STORE_KEY,JSON.stringify({signatures:keep(signatures)}))}
     catch(e){toast('Հիշողությունը լի է։ Ներբեռնեք բացիկը, որ չկորչի')}
   }
   function updateStatus(){
@@ -1783,11 +1789,15 @@
     var code=linkCode(note),i=signatures.findIndex(function(s){
       return s.actions.every(function(a){return a.type==='sticker'})&&linkCode(s)===code;
     });
-    if(i<0){signatures=signatures.concat(note).slice(-12);i=signatures.length-1}
+    if(i<0){signatures.push(note);i=signatures.length-1}
     shown=i;
   })();
   /* another link opened in the same tab changes only the hash, which does not reload the page */
-  window.addEventListener('hashchange',function(){location.reload()});
+  window.addEventListener('hashchange',function(){
+    if(!/[#&]n=/.test(location.hash))return;
+    if(mode==='editing')finishEdit(true);
+    location.reload();
+  });
   $('#linkBtn').addEventListener('click',function(){
     if(mode==='editing')finishEdit(true);
     var note=shownNote();
@@ -2184,7 +2194,7 @@
                text:model.text,ink:ink,actions:model.actions,img:img,at:Date.now()};
       var idx=signatures.findIndex(function(s){return s.id===sig.id});
       if(idx>=0)signatures[idx]=sig;else signatures.push(sig);
-      signatures=signatures.slice(-12);
+      signatures=keep(signatures);
       shown=signatures.indexOf(sig);persist();updateStatus();
       track('sign',{edited:idx>=0});
       if(!silent)toast(L('Պահպանված է ✒ ')+statusText.textContent);
