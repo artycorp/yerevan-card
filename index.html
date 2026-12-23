@@ -56,7 +56,8 @@
     border-radius:999px;padding:8px 15px;font-size:13px;font-weight:600;
     box-shadow:0 2px 10px rgba(120,90,40,.16);transition:transform .18s ease, box-shadow .18s ease;
   }
-  .sound-pill{margin-left:auto;position:relative}
+  .lang-pill{margin-left:auto}
+  .sound-pill{position:relative}
   .sound-pill[aria-pressed="false"]::after{content:"";position:absolute;left:50%;top:50%;width:20px;height:2px;margin:-1px 0 0 -10px;background:var(--cran);transform:rotate(-45deg)}
   .sound-pill[aria-pressed="true"]{background:var(--gold)}
   .zoom-pill{display:none}
@@ -525,7 +526,9 @@
   body[data-mode="editing"] .toast{bottom:calc(196px + env(safe-area-inset-bottom))}
 
   @media (max-width:640px){
-    .brand span.txt{display:none}
+    .brand{display:none}
+    .chrome-top{gap:6px}
+    .chrome-top .pill{padding:8px 7px;white-space:nowrap}
     body[data-mode="open"] .zoom-pill{display:block}
     .world[data-state="open"] .l-apron{transform:rotateX(-90deg) scale(.86)}
     .btn{padding:11px 16px;font-size:13.5px}
@@ -679,8 +682,9 @@
 
 <header class="chrome-top">
   <div class="brand"><span class="flake">❆</span><span class="txt">Ձմեռային փոստ</span></div>
+  <button class="pill lang-pill" id="langBtn">РУ</button>
   <button class="pill sound-pill" id="soundBtn" aria-pressed="false" aria-label="Երաժշտություն և ձայներ" title="Երաժշտություն և ձայներ">♪</button>
-  <button class="pill zoom-pill" id="zoomBtn" aria-pressed="false">＋ Մոտիկից</button>
+  <button class="pill zoom-pill" id="zoomBtn" aria-pressed="false">＋ Մոտեցնել</button>
   <button class="pill" id="helpBtn" aria-haspopup="dialog">Ինչպես ստորագրել</button>
 </header>
 
@@ -1527,9 +1531,11 @@
     <h3>🔒 Միայն ձեր սարքում</h3>
     <p>Նկարները, մաղթանքներն ու կպչուկները պահվում են <strong>միայն այս դիտարկիչում</strong>։ Ոչինչ չի վերբեռնվում համացանց։ Հաշվիչը ցույց է տալիս այս սարքում պահված գրառումները։</p>
     <h3>✉️ Ուղարկեք ընկերներին</h3>
+    <p>Պատճենեք հղումը ձեր տեքստով ու կպչուկներով և ուղարկեք ընկերներին։ Գրառումը կարող է կարդալ յուրաքանչյուրը, ով ունի հղումը։ Նկարը հղման մեջ չի մտնում. այն ուղարկելու համար ներբեռնեք բացիկը։</p>
     <p>Ներբեռնեք բացիկը ձեր վերջին գրառմամբ և ուղարկեք <strong>.html</strong> ֆայլը։ Ընկերները կտեսնեն ձեր մաղթանքը, կավելացնեն իրենցը և կփոխանցեն մյուսներին։</p>
     <div class="modal-actions">
-      <button class="btn gold" id="exportBtn">⬇ Ներբեռնել բացիկը</button>
+      <button class="btn gold" id="linkBtn">🔗 Պատճենել հղումը</button>
+      <button class="btn" id="exportBtn">⬇ Ներբեռնել բացիկը</button>
       <button class="btn" id="pngBtn">🖼 Ներբեռնել գրառումը</button>
       <button class="btn ghost" id="gotItBtn">Հասկանալի է</button>
     </div>
@@ -1585,18 +1591,196 @@
   }
   function updateStatus(){
     var n=signatures.length;
-    statusText.textContent=n?'Ստորագրել է '+n+' հոգի':'Ստորագրեք առաջինը';
-    $('#editBtn').textContent='✎\u00a0 '+(!n?'Գրել մաղթանք':shownNote().received?'Ավելացնել':'Խմբագրել');
+    statusText.textContent=!n?L('Ստորագրեք առաջինը'):lang==='ru'?'Подписей: '+n:'Ստորագրել է '+n+' հոգի';
+    $('#editBtn').textContent='✎\u00a0 '+L(!n?'Գրել մաղթանք':shownNote().received?'Ավելացնել':'Խմբագրել');
     $('#statusPage').textContent=n>1?(shown+1)+'/'+n+' ›':'';
-    statusPill.title=n>1?'Ցույց տալ մյուս գրառումը':'';
+    statusPill.title=n>1?L('Ցույց տալ մյուս գրառումը'):'';
     statusPill.classList.remove('bump');void statusPill.offsetWidth;statusPill.classList.add('bump');
     setTimeout(function(){statusPill.classList.remove('bump')},320);
   }
   var toastTimer=null;
   function toast(msg){
-    toastEl.textContent=msg;toastEl.classList.add('show');
+    toastEl.textContent=L(msg);toastEl.classList.add('show');
     clearTimeout(toastTimer);toastTimer=setTimeout(function(){toastEl.classList.remove('show')},2600);
   }
+
+  /* ---------- language ---------- */
+  /* the source text is Armenian; RU is keyed by it, without the icons and spaces around it */
+  var RU={
+    "Շնորհավոր Նոր Տարի":"С Новым годом",
+    "Ձմեռային բացիկ Երևանից":"Зимняя открытка из Еревана",
+    "Ջերմ մաղթանքներ գալիք տարվա համար":"Тёплые пожелания на будущий год",
+    "Տոնական մաղթանքներ":"Праздничные пожелания",
+    "Ձմեռային փոստ":"Зимняя почта",
+    "Մասիսն էլ է շնորհավորում":"И Масис поздравляет",
+    "Թող բոլոր երազանքներն իրականանան":"Пусть сбудутся все мечты",
+    "Թող նոր տարին նռան պես լի լինի":"Пусть новый год будет полным, как гранат",
+    "Թող նոր տարին ամուր լինի, ինչպես մեր լեռները":"Пусть новый год будет крепким, как наши горы",
+    "Բարով եք եկել, մեր դուռը միշտ բաց է":"Добро пожаловать, наша дверь всегда открыта",
+    "Եկեք սուրճ խմենք":"Давайте выпьем кофе",
+    "Բի՛բ, բի՛բ, Շնորհավոր Նոր Տարի":"Би-бип, с Новым годом!",
+    "Նիվան ամեն տեղ կհասնի":"«Нива» доедет куда угодно",
+    "Շարոց":"Шароц",
+    "Ծիրան":"Абрикос",
+    "Գաթա":"Гата",
+    "Նուռ":"Гранат",
+    "Ընկույզ":"Орех",
+    "Դուդուկ":"Дудук",
+    "Խաղող":"Виноград",
+    "Հպեք՝ բացելու համար":"Коснитесь, чтобы открыть",
+    "Բացել":"Открыть",
+    "Փակել":"Закрыть",
+    "Կրկնել":"Повторить",
+    "Մոտեցնել":"Приблизить",
+    "Ամբողջը":"Целиком",
+    "Ինչպես ստորագրել":"Как подписать",
+    "Գրել մաղթանք":"Написать пожелание",
+    "Ավելացնել":"Добавить",
+    "Խմբագրել":"Изменить",
+    "Ստորագրեք առաջինը":"Подпишите первым",
+    "Ցույց տալ մյուս գրառումը":"Показать другую записку",
+    "Նկարեք կամ գրեք ձեր մաղթանքն այստեղ":"Нарисуйте или напишите пожелание здесь",
+    "Գրեք ձեր մաղթանքը…":"Напишите ваше пожелание…",
+    "Գրեք ձեր մաղթանքը":"Напишите ваше пожелание",
+    "Գրիչ":"Ручка",
+    "Ռետին":"Ластик",
+    "Տեքստ":"Текст",
+    "Կպչուկներ":"Наклейки",
+    "Հետարկել":"Отменить",
+    "Մաքրել":"Очистить",
+    "Նոր ստորագրող":"Новая подпись",
+    "Պատրաստ է":"Готово",
+    "Կապույտ թանաք":"Синие чернила",
+    "Կարմիր թանաք":"Красные чернила",
+    "Կանաչ թանաք":"Зелёные чернила",
+    "Ոսկեգույն թանաք":"Золотые чернила",
+    "Կախարդական փայլող թանաք":"Волшебные блестящие чернила",
+    "Պահպանված է":"Сохранено",
+    "Նախ նկարեք կամ գրեք մի քանի բառ":"Сначала нарисуйте или напишите несколько слов",
+    "Նախ գրառում ավելացրեք":"Сначала добавьте записку",
+    "Թերթը մաքրված է":"Лист очищен",
+    "Մաքուր թերթ նոր ստորագրողի համար":"Чистый лист для новой подписи",
+    "Մաքուր թերթ ձեզ համար։ Ստացված գրառումը պահպանված է":"Чистый лист для вас. Полученная записка сохранена",
+    "Բացիկը ներբեռնված է, ուղարկեք ընկերներին":"Открытка скачана, отправьте её друзьям",
+    "Գրառումը ներբեռնված է":"Записка скачана",
+    "Հիշողությունը լի է։ Ներբեռնեք բացիկը, որ չկորչի":"Память заполнена. Скачайте открытку, чтобы она не пропала",
+    "Ձեր գրառումը մնում է ձեզ մոտ, մինչև ինքներդ ուղարկեք բացիկը։":"Ваша записка остаётся у вас, пока вы сами не отправите открытку.",
+    "Պատճենեք հղումը ձեր տեքստով ու կպչուկներով և ուղարկեք ընկերներին։ Գրառումը կարող է կարդալ յուրաքանչյուրը, ով ունի հղումը։ Նկարը հղման մեջ չի մտնում. այն ուղարկելու համար ներբեռնեք բացիկը։":"Скопируйте ссылку с вашим текстом и наклейками и отправьте друзьям. Записку прочитает любой, у кого есть ссылка. Рисунок в ссылку не входит: чтобы отправить его, скачайте открытку.",
+    "Պատճենել հղումը":"Скопировать ссылку",
+    "Պատճենեք հղումը":"Скопируйте ссылку",
+    "Հղումը պատճենված է, ուղարկեք ընկերներին":"Ссылка скопирована, отправьте её друзьям",
+    "Հղումը պատճենված է։ Նկարը հղման մեջ չի մտնում":"Ссылка скопирована. Рисунок в неё не входит",
+    "Նախ տեքստ կամ կպչուկ ավելացրեք":"Сначала добавьте текст или наклейку",
+    "Միայն ձեր սարքում":"Только на вашем устройстве",
+    "Ուղարկեք ընկերներին":"Отправьте друзьям",
+    "Ներբեռնել բացիկը":"Скачать открытку",
+    "Ներբեռնել գրառումը":"Скачать записку",
+    "Հասկանալի է":"Понятно",
+    "Ձմեռային բացիկ, փակ է։ Սեղմեք՝ բացելու համար։":"Зимняя открытка, закрыта. Нажмите, чтобы открыть.",
+    "Ձմեռային բացիկ, բաց է։":"Зимняя открытка, открыта.",
+    "Թուղթ՝ նկարեք ձեր մաղթանքը":"Бумага: нарисуйте ваше пожелание",
+    "Ստորագրելու գործիքներ":"Инструменты для подписи",
+    "Հանրապետության հրապարակ՝ ժամացույցով աշտարակ":"Площадь Республики: башня с часами",
+    "Տանիք":"Крыша",
+    "Ժամացույց":"Часы",
+    "Պատուհան":"Окно",
+    "Դուռ":"Дверь",
+    "Լույսերի շղթա":"Гирлянда",
+    "Զարդարված տոնածառ":"Наряженная ёлка",
+    "Տոնածառ":"Ёлка",
+    "Նվեր":"Подарок",
+    "Բեզոարյան այծ՝ վզնոցով":"Безоаровый козёл в шарфе",
+    "Բեզոարյան այծ":"Безоаровый козёл",
+    "Նապաստակ":"Заяц",
+    "Լուսին":"Луна",
+    "Արարատ":"Арарат",
+    "Սահնակ":"Сани",
+    "Եղջերուներ":"Олени",
+    "Ժիգուլի":"«Жигули»",
+    "Նիվա":"«Нива»",
+    "Ձմեռ պապ՝ նվերների պարկով":"Дед Мороз с мешком подарков",
+    "Ձմեռ պապ":"Дед Мороз",
+    "Աա Տեքստ":"Аа Текст",
+    "Երաժշտություն և ձայներ":"Музыка и звуки",
+    "Նկարները, մաղթանքներն ու կպչուկները պահվում են":"Рисунки, пожелания и наклейки хранятся",
+    "միայն այս դիտարկիչում":"только в этом браузере",
+    "Ոչինչ չի վերբեռնվում համացանց։ Հաշվիչը ցույց է տալիս այս սարքում պահված գրառումները։":"Ничего не загружается в интернет. Счётчик показывает записки, сохранённые на этом устройстве.",
+    "Ներբեռնեք բացիկը ձեր վերջին գրառմամբ և ուղարկեք":"Скачайте открытку с вашей последней запиской и отправьте файл",
+    "ֆայլը։ Ընկերները կտեսնեն ձեր մաղթանքը, կավելացնեն իրենցը և կփոխանցեն մյուսներին։":"друзьям. Они увидят ваше пожелание, добавят своё и передадут открытку другим.",
+    "«Կրկնել» կոճակը նորից բացում է բացիկը, «Փակել» կոճակը ծալում է այն։ Գրառումները թերթելու համար սեղմեք ստորագրողների հաշվիչը։ Սեղմեք նաև պատկերների վրա՝ Արարատ, ժամացույց, նուռ։ ♪ կոճակը միացնում է երաժշտությունն ու ձայները։":"Кнопка «Повторить» снова раскрывает открытку, «Закрыть» складывает её. Чтобы листать записки, нажмите на счётчик подписей. Нажимайте и на картинки: Арарат, часы, гранат. Кнопка ♪ включает музыку и звуки.",
+    "Երաժշտությունը՝ Չայկովսկի":"Музыка: Чайковский",
+    "կրճատված։":"сокращено."
+  };
+  var root=document.documentElement,langBtn=$('#langBtn');
+  var lang=/[?&]lang=ru\b/.test(location.search)||root.dataset.lang==='ru'?'ru':'hy';
+  function L(s){
+    if(lang==='hy')return s;
+    var m=s.match(/^([^Ա-և«]*)([\s\S]*?)([^Ա-և։»…]*)$/);
+    return RU[m[2]]?m[1].replace('։','.')+RU[m[2]]+m[3]:s;
+  }
+  /* collected once, before any note is shown, so a visitor's own text is never translated */
+  var texts=[];
+  (function(){
+    var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),n;
+    while(n=w.nextNode())if(/[Ա-և]/.test(n.data)&&!/^(SCRIPT|STYLE)$/.test(n.parentNode.nodeName))texts.push([n,'data',n.data]);
+    document.querySelectorAll('[aria-label],[title],[placeholder]').forEach(function(el){
+      ['aria-label','title','placeholder'].forEach(function(a){if(/[Ա-և]/.test(el.getAttribute(a)||''))texts.push([el,a,el.getAttribute(a)])});
+    });
+  })();
+  function setLang(l){
+    lang=l;root.lang=l;
+    texts.forEach(function(x){if(x[1]==='data')x[0].data=L(x[2]);else x[0].setAttribute(x[1],L(x[2]))});
+    langBtn.textContent=l==='hy'?'РУ':'ՀԱՅ';
+    langBtn.setAttribute('aria-label',l==='hy'?'Русский':'Հայերեն');
+    labelZoom();labelMode();updateStatus();
+  }
+  langBtn.addEventListener('click',function(){setLang(lang==='hy'?'ru':'hy')});
+
+  /* ---------- greeting link: the note travels after # ---------- */
+  var CARD_URL='https://artycorp.github.io/yerevan-card/';
+  /* text, ink and stickers; pen strokes would make the link too long */
+  function linkCode(note){
+    var stickers=note.actions.filter(function(a){return a.type==='sticker'}).map(function(a){return [a.e,Math.round(a.x),Math.round(a.y),+a.r.toFixed(2)]});
+    var bytes=new TextEncoder().encode(JSON.stringify([note.text,note.ink,stickers]));
+    return btoa(String.fromCharCode.apply(null,bytes)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+  }
+  /* anyone can craft a link, so only known inks and stickers and finite numbers get through */
+  function readLink(code){
+    var has=function(attr,v){return Array.from(document.querySelectorAll('['+attr+']')).some(function(b){return b.getAttribute(attr)===v})};
+    var bytes=Uint8Array.from(atob(code.replace(/-/g,'+').replace(/_/g,'/')),function(c){return c.charCodeAt(0)});
+    var d=JSON.parse(new TextDecoder().decode(bytes));
+    var actions=(Array.isArray(d[2])?d[2]:[]).slice(0,40).filter(function(s){
+      return Array.isArray(s)&&has('data-sticker',s[0])&&s.slice(1,4).filter(Number.isFinite).length===3;
+    }).map(function(s){return {type:'sticker',e:s[0],x:s[1],y:s[2],r:s[3],s:34}});
+    var text=typeof d[0]==='string'?d[0].slice(0,noteInput.maxLength):'';
+    if(!text.trim()&&!actions.length)return null;
+    return {id:'l'+Date.now(),text:text,ink:has('data-ink',d[1])?d[1]:ink,actions:actions,at:Date.now(),received:true};
+  }
+  (function(){
+    var m=location.hash.match(/[#&]n=([\w-]+)/),note=null;
+    if(!m)return;
+    try{note=readLink(m[1])}catch(e){}
+    if(!note)return;
+    /* reopening a link shows the note already stored; a note with strokes is not what the link carries */
+    var code=linkCode(note),i=signatures.findIndex(function(s){
+      return s.actions.every(function(a){return a.type==='sticker'})&&linkCode(s)===code;
+    });
+    if(i<0){signatures=signatures.concat(note).slice(-12);i=signatures.length-1}
+    shown=i;
+  })();
+  /* another link opened in the same tab changes only the hash, which does not reload the page */
+  window.addEventListener('hashchange',function(){location.reload()});
+  $('#linkBtn').addEventListener('click',function(){
+    if(mode==='editing')finishEdit(true);
+    var note=shownNote();
+    if(!note||!(note.text.trim()||note.actions.some(function(a){return a.type==='sticker'}))){toast('Նախ տեքստ կամ կպչուկ ավելացրեք ✎');return}
+    /* the tail keeps the link from ending in - or _, which messengers may cut off */
+    var url=CARD_URL+(lang==='ru'?'?lang=ru':'')+'#n='+linkCode(note)+'&v=1';
+    var drawn=note.actions.some(function(a){return a.type==='stroke'});
+    var done=function(){toast(drawn?'Հղումը պատճենված է։ Նկարը հղման մեջ չի մտնում':'Հղումը պատճենված է, ուղարկեք ընկերներին ✉')};
+    var byHand=function(){window.prompt(L('Պատճենեք հղումը'),url)};
+    if(navigator.clipboard)navigator.clipboard.writeText(url).then(done,byHand);else byHand();
+  });
 
   /* ---------- analytics (Umami) ---------- */
   /* only the published page reports; exported files and local copies never contact the network */
@@ -1604,6 +1788,7 @@
   if(UMAMI_ID&&location.hostname==='artycorp.github.io'){
     var umamiTag=document.createElement('script');
     umamiTag.defer=true;umamiTag.src='https://cloud.umami.is/script.js';umamiTag.dataset.websiteId=UMAMI_ID;
+    umamiTag.dataset.excludeHash='true'; /* a greeting link carries the note after # */
     document.head.appendChild(umamiTag);
   }
   /* never pass note text, drawings or signature ids here */
@@ -1849,9 +2034,10 @@
   var cur={x:34,y:0,ty:30,s:1.05},tgt={x:34,y:0,ty:30,s:1.05};
   var pointerNX=0,pointerNY=0,lastPointer=0,dragging=false,dragMoved=0,dragStart=null;
   var ZOOM=1.9,zoomed=false,panX=0,panY=0;
+  function labelZoom(){$('#zoomBtn').textContent=L(zoomed?'－ Ամբողջը':'＋ Մոտեցնել')}
   function setZoom(on){
     zoomed=on;panX=panY=0;fitScene();
-    $('#zoomBtn').textContent=on?'－ Ամբողջը':'＋ Մոտիկից';
+    labelZoom();
     $('#zoomBtn').setAttribute('aria-pressed',on);
   }
   $('#zoomBtn').addEventListener('click',function(){setZoom(!zoomed)});
@@ -1860,12 +2046,16 @@
     if(m==='editing')return{x:56,y:0,ty:30,s:1};
     return{x:56,y:0,ty:150,s:1};
   }
+  function labelMode(){
+    var closed=mode==='closed';
+    $('#closeBtn').textContent=L(closed?'Բացել':'Փակել');
+    world.setAttribute('aria-label',L(closed?'Ձմեռային բացիկ, փակ է։ Սեղմեք՝ բացելու համար։':'Ձմեռային բացիկ, բաց է։'));
+  }
   function setMode(m){
     if(zoomed&&m!=='open')setZoom(false);
     mode=m;if(m!=='open')stopReplay();body.dataset.mode=m;world.dataset.state=m==='editing'?'edit':m;
     var p=poseFor(m);tgt.x=p.x;tgt.y=p.y;tgt.ty=p.ty;tgt.s=p.s;
-    $('#closeBtn').textContent=m==='closed'?'Բացել':'Փակել';
-    world.setAttribute('aria-label',m==='closed'?'Ձմեռային բացիկ, փակ է։ Սեղմեք՝ բացելու համար։':'Ձմեռային բացիկ, բաց է։');
+    labelMode();
   }
   window.addEventListener('pointermove',function(ev){
     if(dragging&&zoomed){
@@ -1947,7 +2137,7 @@
       signatures=signatures.slice(-12);
       shown=signatures.indexOf(sig);persist();updateStatus();
       track('sign',{edited:idx>=0});
-      if(!silent)toast('Պահպանված է ✒ '+statusText.textContent);
+      if(!silent)toast(L('Պահպանված է ✒ ')+statusText.textContent);
     }else{
       model=noteModel(shownNote());
       if(!silent)toast('Նախ նկարեք կամ գրեք մի քանի բառ');
@@ -1994,6 +2184,7 @@
     var doc=new DOMParser().parseFromString(PRISTINE,'text/html');
     var st=doc.getElementById('card-state');
     st.textContent=JSON.stringify({v:1,exportedAt:Date.now(),signatures:signatures.slice(-1)}).replace(/</g,'\\u003c');
+    doc.documentElement.dataset.lang=lang; /* the copy opens in the sender's language */
     var html='<!DOCTYPE html>\n'+doc.documentElement.outerHTML;
     download('postcard-yerevan.html',new Blob([html],{type:'text/html'}));
     track('export');
@@ -2009,7 +2200,7 @@
     var g=c.getContext('2d');g.scale(2,2);
     g.fillStyle='#f8f1e0';g.fillRect(0,0,700,190);
     g.fillStyle='#a4805a';g.font='700 13px "Card Armenian",serif';
-    g.fillText('Տոնական մաղթանքներ',20,24);
+    g.fillText(L('Տոնական մաղթանքներ'),20,24);
     g.strokeStyle='rgba(160,120,60,.3)';g.beginPath();g.moveTo(18,32);g.lineTo(682,32);g.stroke();
     g.drawImage(canvas,16,38,668,130);
     if(model.text.trim()){
@@ -2350,7 +2541,7 @@
 
   /* ---------- boot ---------- */
   model=noteModel(shownNote());
-  fitScene();sizeFx();initFlakes();renderIdle();updateStatus();
+  fitScene();sizeFx();initFlakes();renderIdle();setLang(lang);
   body.dataset.mode='closed';
   requestAnimationFrame(loop);
   setTimeout(function(){if(mode==='closed'&&!busy)openCard()},1600);
