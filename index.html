@@ -57,8 +57,18 @@
   }
   .lang-pill{margin-left:auto}
   .sound-pill{position:relative}
-  .sound-pill[aria-pressed="false"]::after{content:"";position:absolute;left:50%;top:50%;width:20px;height:2px;margin:-1px 0 0 -10px;background:var(--cran);transform:rotate(-45deg)}
+  .sound-pill:not(.invite)[aria-pressed="false"]::after{content:"";position:absolute;left:50%;top:50%;width:20px;height:2px;margin:-1px 0 0 -10px;background:var(--cran);transform:rotate(-45deg)}
   .sound-pill[aria-pressed="true"]{background:var(--gold)}
+  /* until the first press the button asks for it: browsers keep the page silent before a tap */
+  .sound-pill .note{display:inline-block}
+  .sound-pill:not(.invite) .ask{display:none}
+  .sound-pill.invite{
+    background:linear-gradient(180deg,var(--gold-2),var(--gold));border-color:#c98a1c;font-weight:700;
+    animation:soundAsk 2s ease-out infinite;
+  }
+  .sound-pill.invite .note{margin-right:7px;font-size:17px;line-height:1;animation:noteSwing 1s ease-in-out infinite alternate}
+  @keyframes soundAsk{from{box-shadow:0 0 0 0 rgba(247,208,112,.75)}70%,to{box-shadow:0 0 0 14px rgba(247,208,112,0)}}
+  @keyframes noteSwing{from{transform:rotate(-14deg)}to{transform:rotate(14deg) translateY(-2px)}}
   .zoom-pill{display:none}
   .pill:hover{transform:translateY(-1px);box-shadow:0 4px 14px rgba(120,90,40,.22)}
   .pill:active{transform:translateY(0) scale(.97)}
@@ -518,6 +528,7 @@
     .brand{display:none}
     .chrome-top{gap:6px}
     .chrome-top .pill{padding:8px 7px;white-space:nowrap}
+    .chrome-top .sound-pill.invite{position:absolute;top:calc(100% + 10px);left:0;right:0;width:max-content;margin:0 auto;padding:10px 18px}
     body[data-mode="open"] .zoom-pill{display:block}
     .btn{padding:11px 16px;font-size:13.5px}
     .cover-title{font-size:46px}
@@ -671,7 +682,7 @@
 <header class="chrome-top">
   <div class="brand"><span class="flake">❆</span><span class="txt">Ձմեռային փոստ</span></div>
   <button class="pill lang-pill" id="langBtn">РУ</button>
-  <button class="pill sound-pill" id="soundBtn" aria-pressed="false" aria-label="Երաժշտություն և ձայներ" title="Երաժշտություն և ձայներ">♪</button>
+  <button class="pill sound-pill invite" id="soundBtn" aria-pressed="false" aria-label="Երաժշտություն և ձայներ" title="Երաժշտություն և ձայներ"><span class="note">♪</span><span class="ask">Միացրեք երաժշտությունը</span></button>
   <button class="pill zoom-pill" id="zoomBtn" aria-pressed="false">＋ Մոտեցնել</button>
   <button class="pill" id="helpBtn" aria-haspopup="dialog">Ինչպես ստորագրել</button>
 </header>
@@ -1707,6 +1718,7 @@
     "Ձմեռ պապ՝ նվերների պարկով":"Дед Мороз с мешком подарков",
     "Ձմեռ պապ":"Дед Мороз",
     "Աա Տեքստ":"Аа Текст",
+    "Միացրեք երաժշտությունը":"Включите музыку",
     "Երաժշտություն և ձայներ":"Музыка и звуки",
     "Նկարները, մաղթանքներն ու կպչուկները պահվում են":"Рисунки, пожелания и наклейки хранятся",
     "միայն այս դիտարկիչում":"только в этом браузере",
@@ -2450,7 +2462,7 @@
     else document.querySelectorAll('audio').forEach(function(a){a.pause()});
   }
   soundBtn.addEventListener('click',function(){
-    soundOn=!soundOn;
+    soundOn=!soundOn;soundBtn.classList.remove('invite');
     audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();
     soundBtn.setAttribute('aria-pressed',soundOn);
     applySound();
