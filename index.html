@@ -12,7 +12,6 @@
   :root{
     --serif:'Card Armenian','Palatino Linotype',Palatino,'Book Antiqua',Georgia,'Times New Roman',serif;
     --sans:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,'Card Armenian',sans-serif;
-    --hand:'Segoe Script','Bradley Hand','Chalkboard SE','Comic Sans MS','Card Armenian',cursive;
     --paper:#f6efe1; --paper-2:#efe4cf; --ink:#3a2f22; --ink-soft:#7a6a52;
     --gold:#e8ab3f; --gold-2:#f7d070; --cran:#c0392b; --pine:#2e6b4e; --midnight:#2b3a67;
     --noise:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter><rect width='160' height='160' filter='url(%23n)' opacity='0.55'/></svg>");
@@ -193,32 +192,20 @@
 
   /* ---------- Apron / signing paper ---------- */
   .l-apron{pointer-events:none}
-  .world[data-state="open"] .l-apron{transform:rotateX(-90deg) scale(.74)}
+  .world[data-state="open"] .l-apron{transform:rotateX(-90deg) scale(.86)}
   .world[data-state="edit"] .l-apron{
     transform:rotateX(-56deg) scale(var(--edit-scale,1.25));
     pointer-events:auto;
   }
-  .apron-paper{
-    position:absolute;inset:0;border-radius:10px;
-    /* carpet border; the canvas starts 16px from the sides and 12px from the bottom */
-    background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='24' height='12'><rect width='24' height='12' fill='%23962a26'/><path d='M0 1h24M0 11h24' stroke='%23e8b64c' stroke-width='1.2'/><path d='M12 2l7 4-7 4-7-4z' fill='%23f4e6c8'/><path d='M12 4l3.500 2-3.500 2-3.500-2z' fill='%232b3a67'/><path d='M0 3.500L4 6 0 8.500zM24 3.500L20 6l4 2.500z' fill='%23e8b64c'/></svg>") 50% 100%/auto 11px repeat-x,
-      url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='24'><g transform='matrix(0 1 1 0 0 0)'><rect width='24' height='12' fill='%23962a26'/><path d='M0 1h24M0 11h24' stroke='%23e8b64c' stroke-width='1.2'/><path d='M12 2l7 4-7 4-7-4z' fill='%23f4e6c8'/><path d='M12 4l3.500 2-3.500 2-3.500-2z' fill='%232b3a67'/><path d='M0 3.500L4 6 0 8.500zM24 3.500L20 6l4 2.500z' fill='%23e8b64c'/></g></svg>") 0 0/12px auto repeat-y,
-      url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='24'><g transform='matrix(0 1 1 0 0 0)'><rect width='24' height='12' fill='%23962a26'/><path d='M0 1h24M0 11h24' stroke='%23e8b64c' stroke-width='1.2'/><path d='M12 2l7 4-7 4-7-4z' fill='%23f4e6c8'/><path d='M12 4l3.500 2-3.500 2-3.500-2z' fill='%232b3a67'/><path d='M0 3.500L4 6 0 8.500zM24 3.500L20 6l4 2.500z' fill='%23e8b64c'/></g></svg>") 100% 0/12px auto repeat-y,
-      linear-gradient(170deg,#fdf8ec 0%,#f8f1e0 60%,#f1e6cf 100%);
-    border:1px solid #ddcda9;box-shadow:inset 0 -14px 26px rgba(160,120,60,.08);
-    overflow:hidden;
-  }
-  .apron-paper::before{
-    content:'';position:absolute;left:0;right:0;top:0;height:10px;
-    background:radial-gradient(circle at 8px -3px, transparent 7px, #f8f1e0 7.5px);
-    background-size:16px 10px;background-repeat:repeat-x;filter:drop-shadow(0 -1px 0 #ddcda9);
-  }
-  .apron-paper::after{content:'';position:absolute;inset:0;background-image:var(--noise);opacity:.05;pointer-events:none}
+  .apron-paper{position:absolute;inset:0;border-radius:10px}
+  .apron-paper::after{content:'';position:absolute;inset:0;border-radius:inherit;background-image:var(--noise);opacity:.05;pointer-events:none}
+  .apron-art{position:absolute;inset:0;pointer-events:none}
+  .apron-bulb{animation:apronBulb 2.800s ease-in-out infinite}
+  @keyframes apronBulb{50%{opacity:.45}}
   .apron-label{
-    position:absolute;top:10px;left:20px;font-family:var(--serif);font-size:13px;font-weight:700;
-    color:#a4805a;user-select:none;
+    position:absolute;top:-9px;left:250px;width:200px;font:italic 700 15px/26px var(--serif);text-align:center;
+    color:#f7d070;user-select:none;
   }
-  .apron-rule{position:absolute;top:32px;left:18px;right:18px;height:1px;background:rgba(160,120,60,.28)}
   .apron-hint{
     position:absolute;inset:38px 16px 12px;display:flex;align-items:center;justify-content:center;
     font-family:var(--serif);font-style:italic;font-size:16px;color:rgba(122,106,82,.6);
@@ -227,23 +214,25 @@
   .world[data-state="edit"] .apron-hint{opacity:0}
   .canvas-wrap{position:absolute;left:16px;right:16px;top:38px;bottom:12px}
   #inkCanvas{width:100%;height:100%;display:block;touch-action:none;cursor:crosshair;border-radius:4px}
+  /* .canvas-wrap minus the pomegranates; fitNote() picks the font size */
   .note-text{
-    position:absolute;left:24px;bottom:16px;max-width:62%;font-family:var(--hand);font-size:19px;
-    line-height:1.35;color:var(--midnight);white-space:pre-wrap;pointer-events:none;word-break:break-word;
-    text-shadow:0 1px 0 rgba(255,255,255,.5);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;
+    position:absolute;left:78px;right:78px;top:36px;bottom:15px;display:flex;align-items:center;justify-content:center;
+    font:italic 700 20px/1.32 var(--serif);text-align:center;text-wrap:balance;
+    color:var(--midnight);white-space:pre-wrap;pointer-events:none;overflow-wrap:anywhere;overflow:hidden;
   }
+  .note-lead{display:block;font-size:1.24em}
+  .note-text.two-tone .note-lead{color:var(--cran)}
   #noteInput{
-    position:absolute;left:16px;right:16px;top:38px;bottom:12px;width:calc(100% - 32px);
+    position:absolute;left:78px;top:36px;width:544px;height:129px;
     background:transparent;border:none;outline:none;resize:none;overflow:auto;
-    font-family:var(--hand);font-size:21px;line-height:1.35;color:var(--midnight);
-    padding:6px 8px;display:none;
+    font:italic 700 20px/1.32 var(--serif);text-align:center;align-content:center;color:var(--midnight);display:none;
   }
-  .world[data-state="edit"] #noteInput{display:block}
+  /* the finished text shows while drawing, so that strokes and stickers can go around it */
+  .world[data-state="edit"] #noteInput:is(.typing,:placeholder-shown){display:block}
   .world[data-state="edit"] #noteInput.typing{pointer-events:auto}
   .world[data-state="edit"] #noteInput:not(.typing){pointer-events:none}
-  .apron-corner{position:absolute;right:18px;top:11px;font-size:13px;color:#c9a26a;user-select:none}
   .world[data-state="open"] #inkCanvas{cursor:pointer !important}
-  .world[data-state="edit"] .note-text{visibility:hidden}
+  .world[data-state="edit"] .note-text:has(~ .typing){visibility:hidden}
   .note-text.magic{
     background:linear-gradient(90deg,#a8690f,#e0a020 35%,#d9622b 65%,#a8690f) 0 0/200px 100%;
     -webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;animation:magicText 4s linear infinite;
@@ -530,7 +519,6 @@
     .chrome-top{gap:6px}
     .chrome-top .pill{padding:8px 7px;white-space:nowrap}
     body[data-mode="open"] .zoom-pill{display:block}
-    .world[data-state="open"] .l-apron{transform:rotateX(-90deg) scale(.86)}
     .btn{padding:11px 16px;font-size:13.5px}
     .cover-title{font-size:46px}
     .edit-bar{padding:8px 10px}
@@ -1289,9 +1277,27 @@
         <!-- Signing apron -->
         <div class="layer l-apron" id="apronLayer">
           <div class="apron-paper">
+            <!-- js/export.js draws this SVG into the PNG, so it must not refer to anything outside itself -->
+            <svg class="apron-art" id="apronArt" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 180" width="700" height="180" aria-hidden="true">
+              <defs>
+                <linearGradient id="aPaper" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffaf0"/><stop offset="1" stop-color="#f6e8cc"/></linearGradient>
+                <pattern id="aRug" width="24" height="12" patternUnits="userSpaceOnUse"><rect width="24" height="12" fill="#962a26"/><path d="M0 1h24M0 11h24" stroke="#e8b64c" stroke-width="1.2"/><path d="M12 2l7 4-7 4-7-4z" fill="#f4e6c8"/><path d="M12 4l3.5 2-3.5 2-3.5-2z" fill="#2b3a67"/><path d="M0 3.5L4 6 0 8.5zM24 3.5L20 6l4 2.500z" fill="#e8b64c"/></pattern>
+                <clipPath id="aClip"><rect width="700" height="180" rx="10"/></clipPath>
+                <g id="aSide"><path d="M4 5Q66 34 132 8Q190 30 256 5" fill="none" stroke="#1f4a37" stroke-width="20" stroke-dasharray="1.6 2.2"/><path d="M4 5Q66 34 132 8Q190 30 256 5" fill="none" stroke="#28604a" stroke-width="11"/><path d="M4 5Q66 34 132 8Q190 30 256 5" fill="none" stroke="#2e6b4e" stroke-width="15" stroke-dasharray="1.5 1.7"/><path d="M4 5Q66 34 132 8Q190 30 256 5" fill="none" stroke="#4d9270" stroke-width="8" stroke-dasharray="1.2 2.6"/><path d="M4 5Q66 34 132 8Q190 30 256 5" fill="none" stroke="#1f4a37" stroke-width="2.5" stroke-dasharray="none"/><g class="apron-bulb" style="animation-delay:-0.0s"><circle cx="34" cy="15" r="6.500" fill="#ffd45e" opacity=".28"/><circle cx="34" cy="15" r="3" fill="#ffd45e"/></g><g class="apron-bulb" style="animation-delay:-0.7s"><circle cx="98" cy="16" r="6.500" fill="#ff8a6b" opacity=".28"/><circle cx="98" cy="16" r="3" fill="#ff8a6b"/></g><g class="apron-bulb" style="animation-delay:-1.4s"><circle cx="162" cy="13" r="6.500" fill="#8fd0ff" opacity=".28"/><circle cx="162" cy="13" r="3" fill="#8fd0ff"/></g><g class="apron-bulb" style="animation-delay:-2.1s"><circle cx="222" cy="13" r="6.500" fill="#ffd45e" opacity=".28"/><circle cx="222" cy="13" r="3" fill="#ffd45e"/></g><path d="M66 17v5" stroke="#c98a1c" stroke-width="1.4"/><circle cx="66" cy="29" r="7" fill="#c0392b"/><path d="M62.1 28.3a4.2 4.2 0 0 1 3.5 -3.5" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="1.5" stroke-linecap="round"/><rect x="64" y="20" width="4" height="3" fill="#e8ab3f"/><path d="M132 11v5" stroke="#c98a1c" stroke-width="1.4"/><circle cx="132" cy="22" r="6" fill="#e8ab3f"/><path d="M128.7 21.4a3.6 3.6 0 0 1 3.0 -3.0" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="1.5" stroke-linecap="round"/><rect x="130" y="14" width="4" height="3" fill="#e8ab3f"/><path d="M193 15.5v5" stroke="#c98a1c" stroke-width="1.4"/><circle cx="193" cy="27" r="6.5" fill="#2b3a67"/><path d="M189.4 26.4a3.9 3.9 0 0 1 3.2 -3.2" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="1.5" stroke-linecap="round"/><rect x="191" y="18.5" width="4" height="3" fill="#e8ab3f"/></g>
+                <g id="aCorner"><path d="M22 162Q24 128 20 100" fill="none" stroke="#1f4a37" stroke-width="17" stroke-dasharray="1.6 2.2"/><path d="M22 162Q24 128 20 100" fill="none" stroke="#28604a" stroke-width="11"/><path d="M22 162Q24 128 20 100" fill="none" stroke="#2e6b4e" stroke-width="15" stroke-dasharray="1.5 1.7"/><path d="M22 162Q24 128 20 100" fill="none" stroke="#4d9270" stroke-width="8" stroke-dasharray="1.2 2.6"/><path d="M22 162Q24 128 20 100" fill="none" stroke="#1f4a37" stroke-width="2.5" stroke-dasharray="none"/><path d="M22 160Q58 164 96 156" fill="none" stroke="#1f4a37" stroke-width="20" stroke-dasharray="1.6 2.2"/><path d="M22 160Q58 164 96 156" fill="none" stroke="#28604a" stroke-width="11"/><path d="M22 160Q58 164 96 156" fill="none" stroke="#2e6b4e" stroke-width="15" stroke-dasharray="1.5 1.7"/><path d="M22 160Q58 164 96 156" fill="none" stroke="#4d9270" stroke-width="8" stroke-dasharray="1.2 2.6"/><path d="M22 160Q58 164 96 156" fill="none" stroke="#1f4a37" stroke-width="2.5" stroke-dasharray="none"/><g transform="translate(35 143)"><path d="M-6 -16l-3-9 5 4 4-6 4 6 5-4-3 9z" fill="#a52a22"/><circle r="18" fill="#b8302a"/><path d="M-18 0a18 18 0 0 0 36 0a20 15 0 0 1-36 0z" fill="#8c2620"/><path d="M-11-5a12 12 0 0 1 8-7" fill="none" stroke="#f0a08e" stroke-width="2.600" stroke-linecap="round"/></g><g transform="translate(65 151) scale(.78) rotate(14)"><path d="M-6 -16l-3-9 5 4 4-6 4 6 5-4-3 9z" fill="#a52a22"/><circle r="18" fill="#b8302a"/><path d="M-18 0a18 18 0 0 0 36 0a20 15 0 0 1-36 0z" fill="#8c2620"/><path d="M-11-5a12 12 0 0 1 8-7" fill="none" stroke="#f0a08e" stroke-width="2.600" stroke-linecap="round"/><path d="M-4-11C6-13 15-5 13 5C10 13 0 13-6 8C-1 3-8-4-4-11z" fill="#f8e3c4"/><ellipse cx="0" cy="-7" rx="2.300" ry="2.900" fill="#d9304a"/><ellipse cx="5" cy="-6" rx="2.300" ry="2.900" fill="#d9304a"/><ellipse cx="3" cy="-1" rx="2.300" ry="2.900" fill="#d9304a"/><ellipse cx="9" cy="-2" rx="2.300" ry="2.900" fill="#d9304a"/><ellipse cx="8" cy="3" rx="2.300" ry="2.900" fill="#d9304a"/><ellipse cx="2" cy="5" rx="2.300" ry="2.900" fill="#d9304a"/><ellipse cx="6" cy="8" rx="2.300" ry="2.900" fill="#d9304a"/><ellipse cx="-1" cy="8" rx="2.300" ry="2.900" fill="#d9304a"/></g><g fill="#c0392b"><circle cx="23" cy="113" r="3.500"/><circle cx="29" cy="118" r="3.500"/><circle cx="88" cy="153" r="3.500"/></g></g>
+              </defs>
+              <g clip-path="url(#aClip)">
+                <rect width="700" height="180" fill="url(#aPaper)"/>
+                <rect width="700" height="12" transform="translate(0 168)" fill="url(#aRug)"/>
+                <rect width="180" height="12" transform="matrix(0 1 1 0 0 0)" fill="url(#aRug)"/>
+                <rect width="180" height="12" transform="matrix(0 1 -1 0 700 0)" fill="url(#aRug)"/>
+              </g>
+              <use href="#aCorner"/><use href="#aCorner" transform="matrix(-1 0 0 1 700 0)"/>
+              <use href="#aSide"/><use href="#aSide" transform="matrix(-1 0 0 1 700 0)"/>
+              <path d="M232-3h30v24h-30l8-12zM468-3h-30v24h30l-8-12z" fill="#8c2620"/>
+              <path d="M250-9h200v26H250z" fill="#c0392b"/><path d="M250-6h200M250 14h200" stroke="#e8ab3f"/>
+            </svg>
             <div class="apron-label">Տոնական մաղթանքներ</div>
-            <div class="apron-corner">❆ ✦ ❆</div>
-            <div class="apron-rule"></div>
             <div class="apron-hint" id="apronHint">Նկարեք կամ գրեք ձեր մաղթանքն այստեղ ✎</div>
             <div class="canvas-wrap"><canvas id="inkCanvas" class="hit" aria-label="Թուղթ՝ նկարեք ձեր մաղթանքը"></canvas></div>
             <div class="note-text" id="noteText"></div>
@@ -1855,7 +1861,7 @@
     $('#undoBtn').disabled=model.actions.length===0;
   }
   function renderIdle(){
-    redraw();noteText.textContent=model.text;inkText(noteText,model.ink);
+    redraw();renderNote();
     apronHint.style.opacity=(model.actions.length||model.text.trim())?'0':'';
   }
   function canvasPoint(ev){
@@ -1893,7 +1899,7 @@
   }
   canvas.addEventListener('pointerup',endStroke);
   canvas.addEventListener('pointercancel',endStroke);
-  noteInput.addEventListener('input',function(){model.text=noteInput.value});
+  noteInput.addEventListener('input',function(){model.text=noteInput.value;renderNote()});
 
   /* ---------- the note on the apron: replay, live stickers, shimmer ---------- */
   var replay=null,plays=[],sparks=[],notePainted=0,noteDirty=false;
@@ -1921,6 +1927,41 @@
       sparks.push({x:x,y:y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-speed*.3,r:2+Math.random()*3,life:1,c:colors[(Math.random()*colors.length)|0]});
     }
   }
+  /* The first line, when others follow it, is the heading. After `upTo` characters the rest
+     stays in place, invisible, so lines do not jump while the note is being written. */
+  function writeNote(upTo){
+    var chars=Array.from(model.text),cut=chars.indexOf('\n'),box=document.createElement('div');
+    if(upTo==null)upTo=chars.length;
+    function part(from,to,cls){
+      var el=document.createElement('span'),rest=document.createElement('span'),mid=Math.max(from,Math.min(to,upTo));
+      el.className=cls;el.textContent=chars.slice(from,mid).join('');
+      rest.style.visibility='hidden';rest.textContent=chars.slice(mid,to).join('');
+      el.appendChild(rest);box.appendChild(el);
+    }
+    if(cut>0)part(0,cut,'note-lead');
+    part(cut>0?cut+1:0,chars.length,'');
+    noteText.replaceChildren(box);
+  }
+  /* the largest size that keeps the author's lines whole; long notes wrap and shrink further */
+  function fitNote(){
+    var box=noteText.firstChild,size;
+    function fits(){return box.offsetWidth<=noteText.clientWidth&&box.offsetHeight<=noteText.clientHeight}
+    function set(s){size=s;noteText.style.fontSize=s+'px'}
+    box.style.cssText='white-space:pre;flex:none';
+    for(set(30);size>18&&!fits();)set(size-1);
+    if(!fits()){
+      box.style.cssText='max-width:492px'; /* clear of the pomegranates */
+      for(set(22);size>9&&!fits();)set(size-1);
+    }
+    noteInput.style.fontSize=size+'px';
+  }
+  function renderNote(){
+    writeNote();fitNote();
+    paintInk(mode==='editing'?ink:model.ink);
+  }
+  function paintInk(c){inkText(noteText,c);noteText.classList.toggle('two-tone',!c||c==='#2b3a67')}
+  /* the first measurement may happen before the embedded font is ready */
+  document.fonts.load('italic 700 20px "Card Armenian"','Ա').then(function(){if(noteText.firstChild)fitNote()});
   function playNote(delay){
     if(reduced||!(model.actions.length||model.text.trim()))return;
     var at=0,chars=Array.from(model.text);
@@ -1950,10 +1991,7 @@
       drawStroke(a,n);
       if(p<1&&a.tool!=='eraser')sparkle(tip.x,tip.y,2,GOLD,1.3);
     });
-    /* the unwritten rest stays in place, invisible, so lines do not jump while typing */
-    var shown=Math.max(0,Math.floor((e-replay.textAt)/55)),rest=document.createElement('span');
-    rest.style.visibility='hidden';rest.textContent=replay.chars.slice(shown).join('');
-    noteText.textContent=replay.chars.slice(0,shown).join('');noteText.appendChild(rest);
+    writeNote(Math.max(0,Math.floor((e-replay.textAt)/55)));
   }
   function stepNote(){
     if(mode==='closed')return;
@@ -1999,7 +2037,7 @@
     });
   });
   function setInk(c){
-    ink=c;inkText(noteInput,c);
+    ink=c;inkText(noteInput,c);paintInk(c);
     document.querySelectorAll('.swatch').forEach(function(x){x.classList.toggle('active',x.dataset.ink===c)});
   }
   function setTool(t){
@@ -2023,17 +2061,17 @@
   });
   $('#undoBtn').addEventListener('click',function(){model.actions.pop();redraw()});
   $('#clearBtn').addEventListener('click',function(){
-    model.actions=[];model.text='';noteInput.value='';redraw();toast('Թերթը մաքրված է');
+    model.actions=[];model.text='';noteInput.value='';renderIdle();toast('Թերթը մաքրված է');
   });
   $('#newSignerBtn').addEventListener('click',function(){
-    editingId=null;model=noteModel();noteInput.value='';redraw();
+    editingId=null;model=noteModel();noteInput.value='';renderIdle();
     toast('Մաքուր թերթ նոր ստորագրողի համար ✎');
   });
 
   /* ---------- poses & camera ---------- */
   var cur={x:34,y:0,ty:30,s:1.05},tgt={x:34,y:0,ty:30,s:1.05};
   var pointerNX=0,pointerNY=0,lastPointer=0,dragging=false,dragMoved=0,dragStart=null;
-  var ZOOM=1.9,zoomed=false,panX=0,panY=0;
+  var ZOOM=1.6,zoomed=false,panX=0,panY=0;
   function labelZoom(){$('#zoomBtn').textContent=L(zoomed?'－ Ամբողջը':'＋ Մոտեցնել')}
   function setZoom(on){
     zoomed=on;panX=panY=0;fitScene();
@@ -2122,7 +2160,7 @@
       else{editingId=note.id;model=noteModel(note)}
     }
     noteInput.value=model.text;setInk(model.ink||ink);
-    setMode('editing');setTool('pen');redraw();
+    setMode('editing');setTool('pen');renderIdle();
     apronHint.style.opacity='0';
   }
   function finishEdit(silent){
@@ -2192,23 +2230,40 @@
   });
   $('#pngBtn').addEventListener('click',function(){
     if(!model.actions.length&&!model.text.trim()){toast('Նախ գրառում ավելացրեք ✎');return}
+    var art=new Image(),svg=$('#apronArt').cloneNode(true);
+    svg.setAttribute('viewBox','0 -20 700 220');svg.setAttribute('width',1400);svg.setAttribute('height',440);
+    art.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(new XMLSerializer().serializeToString(svg));
     /* canvas text does not wait for a font that the page has not used yet */
-    Promise.all(['700 13px','400 19px'].map(function(f){return document.fonts.load(f+' "Card Armenian"','Ա')})).then(drawPng,drawPng);
+    Promise.all([art.decode(),document.fonts.load('italic 700 20px "Card Armenian"','Ա')]).then(function(){drawPng(art)});
   });
-  function drawPng(){
-    var c=document.createElement('canvas');c.width=700*2;c.height=190*2;
-    var g=c.getContext('2d');g.scale(2,2);
-    g.fillStyle='#f8f1e0';g.fillRect(0,0,700,190);
-    g.fillStyle='#a4805a';g.font='700 13px "Card Armenian",serif';
-    g.fillText(L('Տոնական մաղթանքներ'),20,24);
-    g.strokeStyle='rgba(160,120,60,.3)';g.beginPath();g.moveTo(18,32);g.lineTo(682,32);g.stroke();
+  function drawPng(art){
+    var c=document.createElement('canvas'),g=c.getContext('2d'),serif=getComputedStyle(noteText).fontFamily;
+    c.width=700*2;c.height=220*2;g.scale(2,2);
+    g.fillStyle='#131d3c';g.fillRect(0,0,700,220);
+    g.drawImage(art,0,0,700,220);
+    g.translate(0,20);g.textAlign='center';g.textBaseline='middle';
+    g.fillStyle='#f7d070';g.font='italic 700 15px '+serif;g.fillText(L('Տոնական մաղթանքներ'),350,4);
     g.drawImage(canvas,16,38,668,130);
     if(model.text.trim()){
-      g.fillStyle=model.ink===MAGIC?'#b5731a':model.ink||'#2b3a67';g.font='19px "Segoe Script","Bradley Hand","Comic Sans MS","Card Armenian",cursive';
-      var lines=model.text.split('\n'),y=150;
-      lines.slice(0,3).forEach(function(l){g.fillText(l,24,y);y+=24});
+      var size=parseFloat(noteText.style.fontSize),plain=model.ink===MAGIC?'#b5731a':model.ink||'#2b3a67',lines=[],h=0;
+      Array.from(noteText.querySelectorAll('div>span')).forEach(function(el){
+        var lead=el.className==='note-lead',px=lead?size*1.24:size;
+        var font='italic 700 '+px+'px '+serif,color=lead&&noteText.classList.contains('two-tone')?'#c0392b':plain;
+        g.font=font;
+        el.textContent.split('\n').forEach(function(row){
+          var line='';
+          row.split(' ').forEach(function(w){
+            var next=line?line+' '+w:w;
+            if(line&&g.measureText(next).width>noteText.firstChild.offsetWidth+1){add(line);line=w}else line=next;
+          });
+          add(line);
+        });
+        function add(t){lines.push({t:t,font:font,color:color,h:px*1.32});h+=px*1.32}
+      });
+      var y=36+(noteText.clientHeight-h)/2;
+      lines.forEach(function(l){g.font=l.font;g.fillStyle=l.color;g.fillText(l.t,350,y+l.h/2);y+=l.h});
     }
-    g.fillStyle='#a4805a';g.font='11px sans-serif';g.textAlign='right';g.fillText('created by Artycorp',682,24);
+    g.fillStyle='#d9c9a3';g.font='11px sans-serif';g.fillText('created by Artycorp',350,190);
     c.toBlob(function(b){download('postcard-yerevan-note.png',b);track('png');toast('Գրառումը ներբեռնված է 🖼')});
   }
 
